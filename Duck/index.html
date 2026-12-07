@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duck — Nostalgia & Comunidades (Demo Local)</title>
+  <style>
+    :root {
+      /* Paleta Amarela Clássica (inspirada na estrutura de 2015-2017 / Orkut) */
+      --duck-primary: #F5B800;       /* Amarelo ouro para a barra superior */
+      --duck-primary-dark: #D49B00;  /* Bordas e hover da barra */
+      --duck-accent: #FFE066;        /* Amarelo claro para destaques e seleções */
+      --duck-bg: #EFECE6;            /* Fundo bege/cinza quente clássico */
+      --duck-card: #FFFFFF;          /* Fundo dos blocos e postagens */
+      --duck-card-header: #FFF9DB;   /* Cabeçalho suave dos cartões */
+      --duck-border: #D6CEBF;        /* Borda definida ao redor das caixas */
+      --duck-text: #2B261D;          /* Texto principal escuro para leitura confortável */
+      --duck-text-muted: #6E6555;    /* Datas, metadados e legendas */
+      --duck-link: #B87D00;          /* Links em tom âmbar escuro */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Tahoma, Verdana, "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      background-color: var(--duck-bg);
+      color: var(--duck-text);
+      line-height: 1.45;
+    }
+
+    /* Barra Superior Fixa (Estilo Facebook 2015 / Orkut) */
+    .topbar {
+      background: linear-gradient(to bottom, #FFD026, var(--duck-primary));
+      border-bottom: 1px solid var(--duck-primary-dark);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 20px;
+      color: #2B2100;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      border-radius: 4px;
+    }
+
+    .brand-icon-fallback {
+      width: 28px;
+      height: 28px;
+      background: #2B2100;
+      color: var(--duck-primary);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .demo-pill-top {
+      background: #FFFDF5;
+      color: #4A3B10;
+      border: 1px solid var(--duck-primary-dark);
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0;
+    }
+
+    .search-box input {
+      width: 220px;
+      padding: 5px 10px;
+      border: 1px solid var(--duck-primary-dark);
+      border-radius: 3px;
+      background: #FFFDF5;
+      font-size: 12px;
+      color: var(--duck-text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-login-trigger {
+      background: #2B2100;
+      color: var(--duck-primary);
+      border: 1px solid #2B2100;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-login-trigger:hover {
+      background: #423300;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .top-nav a {
+      text-decoration: none;
+      color: #2B2100;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+
+    .top-nav a:hover,
+    .top-nav a.active {
+      background-color: rgba(255, 255, 255, 0.45);
+      border-color: var(--duck-primary-dark);
+    }
+
+    /* Faixa de Aviso de Demonstração Local */
+    .demo-banner {
+      max-width: 1080px;
+      margin: 10px auto 0;
+      padding: 0 14px;
+    }
+
+    .demo-banner-box {
+      background: var(--duck-card-header);
+      border: 1px solid var(--duck-primary-dark);
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-size: 11px;
+      color: #4A3B10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Tela / Modal de Login Integrada */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 33, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .login-overlay.open {
+      display: flex;
+    }
+
+    .login-modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--duck-card);
+      border: 2px solid var(--duck-primary-dark);
+      border-radius: 5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .login-modal-header {
+      background: linear-gradient(to bottom, #FFD026, var(--duck-primary));
+      border-bottom: 1px solid var(--duck-primary-dark);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      color: #2B2100;
+      font-size: 14px;
+    }
+
+    .login-close-btn {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--duck-primary-dark);
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #2B2100;
+    }
+
+    .login-modal-body {
+      padding: 14px;
+    }
+
+    .login-subtitle {
+      font-size: 12px;
+      color: var(--duck-text-muted);
+      margin-bottom: 12px;
+    }
+
+    .login-field {
+      margin-bottom: 10px;
+    }
+
+    .login-field label {
+      display: block;
+      font-weight: bold;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--duck-text);
+    }
+
+    .login-field select,
+    .login-field input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--duck-border);
+      border-radius: 3px;
+      background: #FFFDF5;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--duck-text);
+    }
+
+    .login-hint-box {
+      background: var(--duck-card-header);
+      border: 1px solid var(--duck-border);
+      border-radius: 3px;
+      padding: 7px 9px;
+      font-size: 11px;
+      color: #5C4300;
+      margin-bottom: 10px;
+    }
+
+    .login-error {
+      display: none;
+      background: #FDECEA;
+      border: 1px solid #D93025;
+      color: #A50E0E;
+      padding: 6px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .login-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-fill-pass {
+      background: #FAF8F5;
+      border: 1px solid var(--duck-border);
+      padding: 6px 10px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--duck-text-muted);
+      cursor: pointer;
+    }
+
+    .btn-fill-pass:hover {
+      background: var(--duck-card-header);
+      color: var(--duck-text);
+    }
+
+    /* Layout Principal em 3 Colunas */
+    .container {
+      max-width: 1080px;
+      margin: 12px auto 14px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 220px 1fr 250px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* Cartões / Caixas Clássicas */
+    .box {
+      background-color: var(--duck-card);
+      border: 1px solid var(--duck-border);
+      border-radius: 4px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .box-header {
+      background-color: var(--duck-card-header);
+      border-bottom: 1px solid var(--duck-border);
+      padding: 7px 10px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #4A3B10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .box-body {
+      padding: 10px;
+    }
+
+    /* Coluna Esquerda: Perfil e Navegação */
+    .profile-card {
+      text-align: center;
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      margin: 4px auto 8px;
+      background: var(--duck-accent);
+      border: 2px solid var(--duck-primary-dark);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
+
+    .profile-name {
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--duck-text);
+    }
+
+    .profile-handle {
+      font-size: 11px;
+      color: var(--duck-link);
+      font-weight: bold;
+      margin-top: 1px;
+    }
+
+    .role-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 3px;
+      border: 1px solid var(--duck-primary-dark);
+      background: var(--duck-card-header);
+      color: #5C4300;
+    }
+
+    .profile-bio {
+      font-size: 11px;
+      color: var(--duck-text-muted);
+      margin-top: 7px;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--duck-border);
+      margin-top: 10px;
+      padding-top: 8px;
+      font-size: 11px;
+    }
+
+    .profile-stats strong {
+      display: block;
+      font-size: 13px;
+      color: var(--duck-link);
+    }
+
+    /* Widget de Contagem Gen Z até 2030 */
+    .countdown-box {
+      background: linear-gradient(to bottom, #FFFDF5, #FFF6CC);
+      border: 1px solid var(--duck-primary-dark);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      text-align: center;
+      margin: 6px 0;
+    }
+
+    .countdown-unit {
+      background: #FFFFFF;
+      border: 1px solid var(--duck-border);
+      border-radius: 3px;
+      padding: 5px 2px;
+    }
+
+    .countdown-unit strong {
+      display: block;
+      font-size: 15px;
+      color: #7A5200;
+    }
+
+    .countdown-unit span {
+      font-size: 10px;
+      color: var(--duck-text-muted);
+    }
+
+    .countdown-note {
+      font-size: 11px;
+      color: #5C4300;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .menu-list {
+      list-style: none;
+    }
+
+    .menu-list li a {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      text-decoration: none;
+      color: var(--duck-text);
+      border-bottom: 1px solid #F3EFE6;
+      font-size: 12px;
+    }
+
+    .menu-list li:last-child a {
+      border-bottom: none;
+    }
+
+    .menu-list li a:hover,
+    .menu-list li a.active-tab {
+      background-color: var(--duck-card-header);
+      font-weight: bold;
+      color: #7A5200;
+    }
+
+    .tag-count {
+      background: var(--duck-bg);
+      border: 1px solid var(--duck-border);
+      padding: 0 5px;
+      border-radius: 3px;
+      font-size: 11px;
+      color: var(--duck-text-muted);
+    }
+
+    /* Coluna Central: Abas, Caixa de Postagem, Flash Arcade & Feed */
+    .community-tabs {
+      display: flex;
+      background: var(--duck-card-header);
+      border-bottom: 1px solid var(--duck-border);
+      overflow-x: auto;
+    }
+
+    .community-tabs button {
+      background: none;
+      border: none;
+      border-right: 1px solid var(--duck-border);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--duck-text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .community-tabs button.active {
+      background: var(--duck-card);
+      color: var(--duck-text);
+      border-bottom: 2px solid var(--duck-primary);
+    }
+
+    .composer-meta-bar {
+      font-size: 11px;
+      color: var(--duck-text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .composer textarea {
+      width: 100%;
+      height: 64px;
+      padding: 8px;
+      border: 1px solid var(--duck-border);
+      border-radius: 3px;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .composer-options {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .composer-options select,
+    .btn-attach {
+      padding: 4px 8px;
+      font-size: 11px;
+      border: 1px solid var(--duck-border);
+      background: #FAF8F5;
+      border-radius: 3px;
+      color: var(--duck-text);
+      cursor: pointer;
+    }
+
+    .btn-attach.has-file {
+      background: var(--duck-card-header);
+      border-color: var(--duck-primary-dark);
+      font-weight: bold;
+    }
+
+    .btn-post {
+      background: linear-gradient(to bottom, #FFD026, var(--duck-primary));
+      border: 1px solid var(--duck-primary-dark);
+      color: #2B2100;
+      font-weight: bold;
+      padding: 5px 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-post:hover {
+      background: var(--duck-primary);
+    }
+
+    /* Painel da Comunidade de Jogos em Flash (.swf) */
+    .flash-compat-notice {
+      background: #FFF9DB;
+      border: 1px solid var(--duck-primary-dark);
+      border-radius: 3px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #4A3B10;
+      margin-bottom: 10px;
+    }
+
+    .flash-compat-notice ul {
+      margin-top: 4px;
+      padding-left: 16px;
+    }
+
+    .flash-compat-notice li {
+      margin-bottom: 2px;
+    }
+
+    .flash-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .flash-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .flash-btn {
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid var(--duck-primary-dark);
+      background: var(--duck-card-header);
+      color: #2B2100;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .flash-btn:hover {
+      background: var(--duck-accent);
+    }
+
+    .flash-file-info {
+      font-size: 11px;
+      color: var(--duck-text-muted);
+    }
+
+    .flash-stage {
+      background: #1C1915;
+      border: 2px solid var(--duck-border);
+      border-radius: 4px;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .flash-stage-placeholder {
+      text-align: center;
+      color: #EFECE6;
+      max-width: 440px;
+    }
+
+    .flash-stage-placeholder span {
+      display: block;
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .flash-stage-placeholder p {
+      font-size: 12px;
+      color: #D6CEBF;
+      margin-bottom: 6px;
+    }
+
+    .flash-stage-placeholder small {
+      display: block;
+      font-size: 11px;
+      color: #FFD026;
+    }
+
+    #flashPlayerSlot {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Postagens do Feed */
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-mini-avatar {
+      width: 34px;
+      height: 34px;
+      background: var(--duck-accent);
+      border: 1px solid var(--duck-primary-dark);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .post-author-name {
+      font-weight: bold;
+      color: var(--duck-link);
+      text-decoration: none;
+    }
+
+    .official-tag {
+      display: inline-block;
+      background: var(--duck-primary);
+      color: #2B2100;
+      border: 1px solid var(--duck-primary-dark);
+      font-size: 10px;
+      font-weight: bold;
+      padding: 0 5px;
+      border-radius: 2px;
+      margin-left: 4px;
+    }
+
+    .post-meta {
+      font-size: 11px;
+      color: var(--duck-text-muted);
+    }
+
+    .era-badge {
+      background: var(--duck-card-header);
+      border: 1px solid var(--duck-primary-dark);
+      color: #6B4700;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .era-badge.era-2030 {
+      background: #2B2100;
+      border-color: #2B2100;
+      color: var(--duck-primary);
+    }
+
+    .post-text {
+      margin-bottom: 10px;
+      font-size: 13px;
+      white-space: pre-line;
+    }
+
+    .post-media-placeholder {
+      background: #F7F4EC;
+      border: 1px dashed var(--duck-border);
+      border-radius: 3px;
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--duck-text-muted);
+      margin-bottom: 10px;
+    }
+
+    .post-media-placeholder span {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .post-media-img {
+      max-width: 100%;
+      max-height: 340px;
+      border-radius: 3px;
+      border: 1px solid var(--duck-border);
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .post-actions {
+      border-top: 1px solid #F0ECE1;
+      padding-top: 7px;
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .post-actions a {
+      text-decoration: none;
+      color: var(--duck-text-muted);
+      font-weight: bold;
+    }
+
+    .post-actions a:hover,
+    .post-actions a.liked {
+      color: var(--duck-link);
+    }
+
+    .empty-feed {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--duck-text-muted);
+      font-size: 12px;
+    }
+
+    /* Coluna Direita: Perfis Rápidos, Comunidades e Recados */
+    .quick-profiles {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-profile-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--duck-border);
+      background: #FAF8F3;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--duck-text);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quick-profile-btn:hover {
+      background: var(--duck-card-header);
+      border-color: var(--duck-primary-dark);
+    }
+
+    .quick-profile-btn.active-account {
+      background: var(--duck-card-header);
+      border-color: var(--duck-primary-dark);
+      font-weight: bold;
+      color: #5C4300;
+    }
+
+    .btn-reset {
+      margin-top: 8px;
+      width: 100%;
+      padding: 5px 8px;
+      background: #FAF8F3;
+      border: 1px solid var(--duck-border);
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--duck-text-muted);
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--duck-card-header);
+      color: var(--duck-text);
+      border-color: var(--duck-primary-dark);
+    }
+
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .comm-item {
+      border: 1px solid #EDE8DC;
+      background: #FAF8F3;
+      padding: 6px 4px;
+      border-radius: 3px;
+      text-decoration: none;
+      color: var(--duck-text);
+      font-size: 11px;
+    }
+
+    .comm-item:hover {
+      border-color: var(--duck-primary-dark);
+      background: var(--duck-card-header);
+    }
+
+    .comm-icon {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .scrap-item {
+      border-bottom: 1px solid #F0ECE1;
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .scrap-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Rodapé de Demonstração Local */
+    .demo-footer {
+      max-width: 1080px;
+      margin: 4px auto 20px;
+      padding: 0 14px;
+    }
+
+    .demo-footer-box {
+      background: var(--duck-card);
+      border: 1px solid var(--duck-border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--duck-text-muted);
+      text-align: center;
+    }
+
+    /* Responsividade básica para telas menores */
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        display: none;
+      }
+      .topbar-inner {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <img
+          id="brandIconImg"
+          src="Duck.png"
+          alt="Ícone da rede social Duck"
+          class="brand-icon"
+        >
+        <span id="brandIconFallback" class="brand-icon-fallback" style="display: none;">🦆</span>
+        <span>duck</span>
+        <span class="demo-pill-top">DEMO LOCAL</span>
+      </a>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar fitas VHS, Wii U, animes, comunidades...">
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn-login-trigger" id="openLoginBtn">🔑 Entrar / Trocar Conta</button>
+
+        <nav class="top-nav">
+          <a href="#" class="active">Início</a>
+          <a href="#">Perfil</a>
+          <a href="#">Recados (2)</a>
+          <a href="#">Comunidades</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- AVISO CLARO DE DEMONSTRAÇÃO LOCAL SEM DADOS PESSOAIS -->
+  <div class="demo-banner">
+    <div class="demo-banner-box">
+      <span>🧪 <strong>Demonstração open-source local:</strong> perfis fictícios, senhas de teste de exemplo e salvamento apenas no <code>localStorage</code> do seu navegador.</span>
+      <span>Sem dados pessoais ou servidor central</span>
+    </div>
+  </div>
+
+  <!-- TELA / MODAL DE LOGIN INTEGRADA -->
+  <div class="login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="login-modal">
+      <div class="login-modal-header">
+        <span id="loginModalTitle">🦆 Entrar no Duck (Demo Local)</span>
+        <button type="button" class="login-close-btn" id="closeLoginBtn">✕</button>
+      </div>
+      <div class="login-modal-body">
+        <p class="login-subtitle">Demonstração local no navegador: escolha um perfil fictício de teste e use a senha de demonstração (não use senhas reais).</p>
+
+        <form id="loginForm">
+          <div class="login-field">
+            <label for="loginAccountSelect">Perfil de Demonstração:</label>
+            <select id="loginAccountSelect">
+              <option value="duck_oficial">🦆 Duck Oficial (@duck_demo)</option>
+              <option value="membro_demo" selected>🕹️ Membro Nostalgia (@membro_demo) — Principal</option>
+              <option value="teste_01">🧪 Conta Teste 01 (@teste_01)</option>
+              <option value="teste_03">🧪 Conta Teste 03 (@teste_03)</option>
+            </select>
+          </div>
+
+          <div class="login-field">
+            <label for="loginPasswordInput">Senha de Demonstração:</label>
+            <input type="password" id="loginPasswordInput" placeholder="Digite a senha de teste..." autocomplete="off">
+          </div>
+
+          <div class="login-hint-box" id="loginHintBox">
+            Senha fictícia de demo para este perfil: <code>demo123</code> (exclusiva para testes locais).
+          </div>
+
+          <div class="login-error" id="loginErrorMsg">
+            Senha de demonstração incorreta! Use a senha fictícia indicada acima.
+          </div>
+
+          <div class="login-actions">
+            <button type="button" class="btn-fill-pass" id="fillPassBtn">⚡ Preencher Senha Demo</button>
+            <button type="submit" class="btn-post">Entrar na Conta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL EM 3 COLUNAS -->
+  <main class="container">
+
+    <!-- COLUNA ESQUERDA: PERFIL ATIVO, CONTADOR 2030 & NAVEGAÇÃO -->
+    <aside>
+      <div class="box">
+        <div class="box-body profile-card">
+          <div class="avatar" id="profileAvatar">🕹️</div>
+          <div class="profile-name" id="profileName">Membro Nostalgia</div>
+          <div class="profile-handle" id="profileHandle">@membro_demo</div>
+          <span class="role-pill" id="profileRole">Perfil Demo Principal</span>
+          <p class="profile-bio" id="profileBio">"Perfil fictício de demonstração: fitas VHS, Wii U/PS4, animes e memórias antes de 2030."</p>
+
+          <div class="profile-stats">
+            <div><strong id="profileMemories">42</strong>Memórias</div>
+            <div><strong id="profileFriends">18</strong>Amigos</div>
+            <div><strong id="profileComms">9</strong>Comunidades</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTADOR GEN Z CHEGANDO AOS 30 EM 2030 -->
+      <div class="box countdown-box">
+        <div class="box-header">
+          <span>⏳ Rumo a 2030 (Gen Z 30+)</span>
+        </div>
+        <div class="box-body">
+          <div class="countdown-grid">
+            <div class="countdown-unit">
+              <strong id="cd-years">0</strong>
+              <span>Anos</span>
+            </div>
+            <div class="countdown-unit">
+              <strong id="cd-days">0</strong>
+              <span>Dias</span>
+            </div>
+            <div class="countdown-unit">
+              <strong id="cd-hours">0</strong>
+              <span>Horas</span>
+            </div>
+          </div>
+          <div class="countdown-note" id="cd-note">Contagem regressiva para a era tiozão de 2030!</div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-header">Abas Temáticas</div>
+        <ul class="menu-list" id="sideMenu">
+          <li><a href="#" class="active-tab" data-filter="all"><span>📺 Tudo no Feed</span> <span class="tag-count" id="count-all">5</span></a></li>
+          <li><a href="#" data-filter="games"><span>🎮 Consoles & Jogos</span> <span class="tag-count" id="count-games">1</span></a></li>
+          <li><a href="#" data-filter="flash"><span>🕹️ Jogos em Flash (.swf)</span> <span class="tag-count" id="count-flash">1</span></a></li>
+          <li><a href="#" data-filter="vhs"><span>📼 VHS & TV a Cabo</span> <span class="tag-count" id="count-vhs">1</span></a></li>
+          <li><a href="#" data-filter="animes"><span>⛩️ Animes & Mangás</span> <span class="tag-count" id="count-animes">1</span></a></li>
+          <li><a href="#" data-filter="barbie"><span>🎀 Bonecas & Barbie</span> <span class="tag-count" id="count-barbie">1</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: COMPOSER, ARCADE FLASH & FEED -->
+    <section>
+      <div class="box">
+        <div class="community-tabs" id="topTabs">
+          <button type="button" class="active" data-filter="all">Geral</button>
+          <button type="button" data-filter="games">Games & Retrô</button>
+          <button type="button" data-filter="flash">Jogos em Flash</button>
+          <button type="button" data-filter="animes">Animes</button>
+          <button type="button" data-filter="barbie">Barbie & Coleções</button>
+          <button type="button" data-filter="vhs">TV & VHS</button>
+        </div>
+
+        <div class="box-body composer">
+          <div class="composer-meta-bar">
+            <span>Publicando como: <strong id="composerAuthorLabel">Membro Nostalgia</strong></span>
+            <span id="composerRoleNote">Modo: Demo Local</span>
+          </div>
+          <textarea id="postContent" placeholder="Compartilhe uma memória fictícia de VHS, Wii U/PS4, Flash, anime clássico ou coleção..."></textarea>
+          <div class="composer-footer">
+            <div class="composer-options">
+              <input type="file" id="photoInput" accept="image/*" hidden>
+              <button type="button" class="btn-attach" id="attachBtn">📷 Anexar Foto</button>
+              <select id="categorySelect">
+                <option value="games">Aba: Games & Retrô</option>
+                <option value="flash">Aba: Jogos em Flash</option>
+                <option value="vhs">Aba: VHS & TV a Cabo</option>
+                <option value="animes">Aba: Animes</option>
+                <option value="barbie">Aba: Barbie & Coleções</option>
+              </select>
+              <select id="eraSelect">
+                <option value="Rumo a 2030 • Gen Z">⏳ Rumo a 2030 (Gen Z)</option>
+                <option value="Era Flash / 2000s">🕹️ Era Flash / 2000s</option>
+                <option value="Era Anos 2010">Época: Anos 2010</option>
+                <option value="Era Anos 2000">Época: Anos 2000</option>
+                <option value="Era Anos 90">Época: Anos 90</option>
+              </select>
+            </div>
+            <button type="button" class="btn-post" id="publishBtn">Publicar no Duck</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÁREA DA COMUNIDADE: ARCADE FLASH (.SWF) -->
+      <div class="box" id="flashArcadeBox">
+        <div class="box-header">
+          <span>🕹️ Comunidade: Jogos em Flash no Navegador (.swf)</span>
+          <span>Experimental</span>
+        </div>
+        <div class="box-body">
+          <div class="flash-compat-notice">
+            <strong>⚠️ Avisos de Compatibilidade do Player Flash:</strong>
+            <ul>
+              <li><strong>Emulação moderna:</strong> O plugin oficial do Flash foi descontinuado; arquivos <code>.swf</code> dependem de player/emulador no navegador (como Ruffle) e alguns títulos antigos podem ter falhas de som ou ActionScript.</li>
+              <li><strong>Controles e tela:</strong> Jogos em Flash foram feitos principalmente para mouse e teclado; no celular/touch podem ficar difíceis de jogar.</li>
+              <li><strong>Direitos autorais e peso:</strong> Prefira jogos com permissão/licença adequada ou projetos autorais e monitore o tamanho dos arquivos <code>.swf</code>.</li>
+            </ul>
+          </div>
+
+          <div class="flash-toolbar">
+            <div class="flash-controls-left">
+              <input type="file" id="swfFileInput" accept=".swf,application/x-shockwave-flash" hidden>
+              <button type="button" class="flash-btn" id="loadSwfBtn">📂 Carregar .swf Local</button>
+              <button type="button" class="flash-btn" id="unloadSwfBtn">⏹️ Parar / Limpar</button>
+            </div>
+            <span class="flash-file-info" id="swfStatusText">Nenhum arquivo .swf carregado</span>
+          </div>
+
+          <div class="flash-stage" id="flashStage">
+            <div class="flash-stage-placeholder" id="flashPlaceholder">
+              <span>🕹️</span>
+              <p>Selecione um arquivo <strong>.swf</strong> local para testar a área de execução no navegador.</p>
+              <small>Dica: para rodar jogos .swf de verdade na página, inclua o script do Ruffle no projeto e aponte o player para o arquivo .swf.</small>
+            </div>
+            <div id="flashPlayerSlot" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTAINER DINÂMICO DO FEED -->
+      <div id="feedContainer"></div>
+
+      <div id="emptyFeedMsg" class="box empty-feed" style="display: none;">
+        Ainda não há postagens nesta aba. Seja o primeiro a publicar uma memória aqui!
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: PERFIS RÁPIDOS, COMUNIDADES & RECADOS -->
+    <aside>
+      <div class="box">
+        <div class="box-header">
+          <span>Perfis de Demo Local</span>
+          <a href="#" id="sideLoginLink" style="color: var(--duck-link); text-decoration: none; font-size: 11px;">tela login</a>
+        </div>
+        <div class="box-body">
+          <div class="quick-profiles" id="quickProfiles">
+            <button type="button" class="quick-profile-btn" data-account="duck_oficial">
+              <span>🦆 Duck Oficial</span>
+              <span>Oficial</span>
+            </button>
+            <button type="button" class="quick-profile-btn active-account" data-account="membro_demo">
+              <span>🕹️ Membro Nostalgia</span>
+              <span>Principal</span>
+            </button>
+            <button type="button" class="quick-profile-btn" data-account="teste_01">
+              <span>🧪 Conta Teste 01</span>
+              <span>Teste</span>
+            </button>
+            <button type="button" class="quick-profile-btn" data-account="teste_03">
+              <span>🧪 Conta Teste 03</span>
+              <span>Teste</span>
+            </button>
+          </div>
+          <button type="button" class="btn-reset" id="resetStorageBtn">♻️ Resetar Dados Salvos</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-header">
+          <span>Comunidades (9)</span>
+          <a href="#" style="color: var(--duck-link); text-decoration: none;">ver todas</a>
+        </div>
+        <div class="box-body">
+          <div class="community-grid">
+            <a href="#" class="comm-item" data-jump="games"><span class="comm-icon">🎮</span>Wii U Brasil</a>
+            <a href="#" class="comm-item" data-jump="flash"><span class="comm-icon">🕹️</span>Arcade Flash</a>
+            <a href="#" class="comm-item" data-jump="vhs"><span class="comm-icon">📼</span>Clube VHS</a>
+            <a href="#" class="comm-item" data-jump="animes"><span class="comm-icon">⛩️</span>Animes 2000</a>
+            <a href="#" class="comm-item" data-jump="barbie"><span class="comm-icon">🎀</span>Barbie Clássica</a>
+            <a href="#" class="comm-item" data-jump="games"><span class="comm-icon">💿</span>Era PS4 / XOne</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-header">Mural de Recados (Demo)</div>
+        <div class="box-body">
+          <div class="scrap-item">
+            <strong>Duck Oficial:</strong> Bem-vindo à demonstração local do Duck!
+          </div>
+          <div class="scrap-item">
+            <strong>Conta Teste 01:</strong> Recado fictício de teste no mural.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- RODAPÉ DE TRANSPARÊNCIA DA DEMONSTRAÇÃO -->
+  <footer class="demo-footer">
+    <div class="demo-footer-box">
+      <strong>Duck (Protótipo Open-Source)</strong> — Demonstração local estática sem backend, sem coleta de dados pessoais e com contas/senhas fictícias apenas para teste no navegador.
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "duck_social_prototype_v1";
+
+    // Fallback automático caso o arquivo da imagem ainda não esteja na pasta do HTML
+    const brandIconImg = document.getElementById("brandIconImg");
+    const brandIconFallback = document.getElementById("brandIconFallback");
+
+    brandIconImg.addEventListener("error", () => {
+      brandIconImg.style.display = "none";
+      brandIconFallback.style.display = "flex";
+    });
+
+    brandIconImg.addEventListener("load", () => {
+      brandIconImg.style.display = "block";
+      brandIconFallback.style.display = "none";
+    });
+
+    // Atualiza contador regressivo em tempo real até 1º de janeiro de 2030
+    function update2030Countdown() {
+      const target2030 = new Date("2030-01-01T00:00:00");
+      const now = new Date();
+      const diffMs = target2030 - now;
+
+      const yearsEl = document.getElementById("cd-years");
+      const daysEl = document.getElementById("cd-days");
+      const hoursEl = document.getElementById("cd-hours");
+      const noteEl = document.getElementById("cd-note");
+
+      if (diffMs <= 0) {
+        yearsEl.textContent = "0";
+        daysEl.textContent = "0";
+        hoursEl.textContent = "0";
+        noteEl.textContent = "2030 chegou! Bem-vindo ao clube retrô.";
+        return;
+      }
+
+      const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const totalDays = Math.floor(totalHours / 24);
+      const years = Math.floor(totalDays / 365);
+      const remainingDays = totalDays % 365;
+      const remainingHours = totalHours % 24;
+
+      yearsEl.textContent = years;
+      daysEl.textContent = remainingDays;
+      hoursEl.textContent = remainingHours;
+      noteEl.textContent = `Faltam ${totalDays.toLocaleString("pt-BR")} dias para 2030!`;
+    }
+
+    const defaultAccounts = {
+      duck_oficial: {
+        name: "Duck Oficial",
+        handle: "@duck_demo",
+        avatar: "🦆",
+        role: "Perfil Oficial (Demo)",
+        roleNote: "Modo: Conta Oficial de Demonstração",
+        testPass: "duckdemo",
+        isOfficial: true,
+        bio: "Perfil fictício oficial do protótipo Duck: nostalgia Gen Z, VHS, TV a cabo, consoles retrô e comunidades.",
+        memories: 12,
+        friends: 250,
+        comms: 9
+      },
+      membro_demo: {
+        name: "Membro Nostalgia",
+        handle: "@membro_demo",
+        avatar: "🕹️",
+        role: "Perfil Demo Principal",
+        roleNote: "Modo: Demo Local (Sem Dados Reais)",
+        testPass: "demo123",
+        isOfficial: false,
+        bio: "Perfil fictício de demonstração: fitas VHS, Wii U/PS4, animes e memórias antes de 2030.",
+        memories: 42,
+        friends: 18,
+        comms: 9
+      },
+      teste_01: {
+        name: "Conta Teste 01",
+        handle: "@teste_01",
+        avatar: "🧪",
+        role: "Conta de Teste #01",
+        roleNote: "Modo: Teste Local 01",
+        testPass: "teste01",
+        isOfficial: false,
+        bio: "Conta fictícia para testar feed, curtidas e abas de comunidade no navegador.",
+        memories: 5,
+        friends: 3,
+        comms: 4
+      },
+      teste_03: {
+        name: "Conta Teste 03",
+        handle: "@teste_03",
+        avatar: "🧪",
+        role: "Conta de Teste #03",
+        roleNote: "Modo: Teste Local 03",
+        testPass: "teste03",
+        isOfficial: false,
+        bio: "Conta fictícia para testar recados, coleções e visualização no protótipo.",
+        memories: 7,
+        friends: 4,
+        comms: 5
+      }
+    };
+
+    const defaultPosts = [
+      {
+        id: "post_oficial_1",
+        accountId: "duck_oficial",
+        category: "vhs",
+        era: "Boas-vindas • Duck",
+        metaText: "Demo Local",
+        text: "Bem-vindo à demonstração do Duck! Esta versão roda localmente no navegador com perfis fictícios e sem dados pessoais, pensada para testar o visual amarelo, comunidades e nostalgia da Gen Z.",
+        placeholder: null,
+        imageData: null,
+        likes: 64,
+        liked: false,
+        commentsCount: 14
+      },
+      {
+        id: "post_demo_1",
+        accountId: "membro_demo",
+        category: "games",
+        era: "Rumo a 2030 • Gen Z",
+        metaText: "Exemplo de Feed",
+        text: "Wii U, PS4 e Xbox One já estão na transição para virar consoles retrô. Post de demonstração para testar o card antes de chegarmos a 2030!",
+        placeholder: { icon: "🎮", label: "[Exemplo de mídia local: Nintendo_WiiU_Gamepad.webp — 142 KB]" },
+        imageData: null,
+        likes: 19,
+        liked: false,
+        commentsCount: 6
+      },
+      {
+        id: "post_flash_1",
+        accountId: "membro_demo",
+        category: "flash",
+        era: "Era Flash / 2000s",
+        metaText: "Arcade Flash (Demo)",
+        text: "Exemplo da comunidade de Jogos em Flash (.swf) no Duck. Vale testar a compatibilidade de cada jogo antes de liberar e avisar quando o jogo depende de teclado ou emulador.",
+        placeholder: { icon: "🕹️", label: "[Área .swf: Arcade Flash do Duck]" },
+        imageData: null,
+        likes: 23,
+        liked: false,
+        commentsCount: 4
+      },
+      {
+        id: "post_t01_1",
+        accountId: "teste_01",
+        category: "animes",
+        era: "Animes / 2000s",
+        metaText: "Teste Local 01",
+        text: "[Demo Teste 01] Verificando como fica o card da aba de Animes e a contagem de curtidas no feed local.",
+        placeholder: null,
+        imageData: null,
+        likes: 5,
+        liked: false,
+        commentsCount: 2
+      },
+      {
+        id: "post_t03_1",
+        accountId: "teste_03",
+        category: "barbie",
+        era: "Coleções / 2000s",
+        metaText: "Teste Local 03",
+        text: "[Demo Teste 03] Testando a aba de Bonecas & Barbie e coleções da infância para ver o layout em três colunas.",
+        placeholder: null,
+        imageData: null,
+        likes: 8,
+        liked: false,
+        commentsCount: 1
+      }
+    ];
+
+    const categoryNames = {
+      games: "Games & Retrô",
+      flash: "Jogos em Flash",
+      vhs: "TV & VHS",
+      animes: "Animes",
+      barbie: "Barbie & Coleções"
+    };
+
+    let accounts = structuredClone(defaultAccounts);
+    let posts = structuredClone(defaultPosts);
+    let currentAccountId = "membro_demo";
+    let currentFilter = "all";
+    let attachedImageData = null;
+    let activeSwfObjectUrl = null;
+
+    // Elementos da Tela de Login Integrada
+    const loginOverlay = document.getElementById("loginOverlay");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const sideLoginLink = document.getElementById("sideLoginLink");
+    const closeLoginBtn = document.getElementById("closeLoginBtn");
+    const loginForm = document.getElementById("loginForm");
+    const loginAccountSelect = document.getElementById("loginAccountSelect");
+    const loginPasswordInput = document.getElementById("loginPasswordInput");
+    const loginHintBox = document.getElementById("loginHintBox");
+    const loginErrorMsg = document.getElementById("loginErrorMsg");
+    const fillPassBtn = document.getElementById("fillPassBtn");
+
+    const quickProfileBtns = document.querySelectorAll(".quick-profile-btn");
+    const topTabs = document.querySelectorAll("#topTabs button");
+    const sideLinks = document.querySelectorAll("#sideMenu a");
+    const flashArcadeBox = document.getElementById("flashArcadeBox");
+    const feedContainer = document.getElementById("feedContainer");
+    const emptyFeedMsg = document.getElementById("emptyFeedMsg");
+    const searchInput = document.getElementById("searchInput");
+
+    const postContent = document.getElementById("postContent");
+    const categorySelect = document.getElementById("categorySelect");
+    const eraSelect = document.getElementById("eraSelect");
+    const publishBtn = document.getElementById("publishBtn");
+    const attachBtn = document.getElementById("attachBtn");
+    const photoInput = document.getElementById("photoInput");
+    const resetStorageBtn = document.getElementById("resetStorageBtn");
+
+    const swfFileInput = document.getElementById("swfFileInput");
+    const loadSwfBtn = document.getElementById("loadSwfBtn");
+    const unloadSwfBtn = document.getElementById("unloadSwfBtn");
+    const swfStatusText = document.getElementById("swfStatusText");
+    const flashPlaceholder = document.getElementById("flashPlaceholder");
+    const flashPlayerSlot = document.getElementById("flashPlayerSlot");
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function updateLoginHint() {
+      const selectedAcc = accounts[loginAccountSelect.value] || defaultAccounts.membro_demo;
+      loginHintBox.innerHTML = `Senha fictícia de demo para <strong>${escapeHTML(selectedAcc.name)}</strong>: <code>${escapeHTML(selectedAcc.testPass)}</code> (apenas para teste local).`;
+      loginErrorMsg.style.display = "none";
+    }
+
+    function openLoginModal(preselectAccountId = currentAccountId) {
+      loginAccountSelect.value = preselectAccountId;
+      loginPasswordInput.value = "";
+      updateLoginHint();
+      loginOverlay.classList.add("open");
+      loginPasswordInput.focus();
+    }
+
+    function closeLoginModal() {
+      loginOverlay.classList.remove("open");
+      loginErrorMsg.style.display = "none";
+    }
+
+    openLoginBtn.addEventListener("click", () => openLoginModal(currentAccountId));
+    sideLoginLink.addEventListener("click", e => {
+      e.preventDefault();
+      openLoginModal(currentAccountId);
+    });
+    closeLoginBtn.addEventListener("click", closeLoginModal);
+
+    loginOverlay.addEventListener("click", e => {
+      if (e.target === loginOverlay) closeLoginModal();
+    });
+
+    loginAccountSelect.addEventListener("change", updateLoginHint);
+
+    fillPassBtn.addEventListener("click", () => {
+      const selectedAcc = accounts[loginAccountSelect.value] || defaultAccounts.membro_demo;
+      loginPasswordInput.value = selectedAcc.testPass;
+      loginErrorMsg.style.display = "none";
+      loginPasswordInput.focus();
+    });
+
+    loginForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const chosenId = loginAccountSelect.value;
+      const chosenAcc = accounts[chosenId];
+      const typedPass = loginPasswordInput.value.trim();
+
+      if (!chosenAcc || typedPass !== chosenAcc.testPass) {
+        loginErrorMsg.style.display = "block";
+        loginPasswordInput.focus();
+        return;
+      }
+
+      currentAccountId = chosenId;
+      renderActiveAccount();
+      saveToLocalStorage();
+      closeLoginModal();
+    });
+
+    function saveToLocalStorage() {
+      try {
+        const payload = {
+          accounts,
+          posts,
+          currentAccountId,
+          currentFilter
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        const lightPosts = posts.map(p => ({ ...p, imageData: null }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          accounts,
+          posts: lightPosts,
+          currentAccountId,
+          currentFilter
+        }));
+      }
+    }
+
+    function loadFromLocalStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.accounts) {
+          accounts = { ...structuredClone(defaultAccounts), ...parsed.accounts };
+        }
+        if (Array.isArray(parsed.posts) && parsed.posts.length > 0) {
+          posts = parsed.posts;
+        }
+        if (parsed.currentAccountId && accounts[parsed.currentAccountId]) {
+          currentAccountId = parsed.currentAccountId;
+        }
+        if (parsed.currentFilter) {
+          currentFilter = parsed.currentFilter;
+        }
+      } catch (err) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    function renderActiveAccount() {
+      const acc = accounts[currentAccountId];
+      if (!acc) return;
+
+      document.getElementById("profileAvatar").textContent = acc.avatar;
+      document.getElementById("profileName").textContent = acc.name;
+      document.getElementById("profileHandle").textContent = acc.handle;
+      document.getElementById("profileRole").textContent = acc.role;
+      document.getElementById("profileBio").textContent = `"${acc.bio}"`;
+      document.getElementById("profileMemories").textContent = acc.memories;
+      document.getElementById("profileFriends").textContent = acc.friends;
+      document.getElementById("profileComms").textContent = acc.comms;
+
+      document.getElementById("composerAuthorLabel").textContent = acc.name;
+      document.getElementById("composerRoleNote").textContent = acc.roleNote;
+
+      quickProfileBtns.forEach(btn => {
+        btn.classList.toggle("active-account", btn.dataset.account === currentAccountId);
+      });
+    }
+
+    function renderPosts() {
+      feedContainer.innerHTML = "";
+
+      posts.forEach(post => {
+        const acc = accounts[post.accountId] || defaultAccounts.membro_demo;
+        const article = document.createElement("article");
+        article.className = "box post-card";
+        article.dataset.id = post.id;
+        article.dataset.category = post.category;
+        article.dataset.account = post.accountId;
+
+        const officialBadgeHTML = acc.isOfficial ? `<span class="official-tag">OFICIAL</span>` : "";
+
+        let mediaHTML = "";
+        if (post.imageData) {
+          mediaHTML = `<img src="${post.imageData}" alt="Foto anexada" class="post-media-img">`;
+        } else if (post.placeholder) {
+          mediaHTML = `
+            <div class="post-media-placeholder">
+              <span>${escapeHTML(post.placeholder.icon)}</span>
+              ${escapeHTML(post.placeholder.label)}
+            </div>
+          `;
+        }
+
+        const likedClass = post.liked ? "liked" : "";
+        const is2030Badge = post.era.includes("2030") ? "era-2030" : "";
+
+        article.innerHTML = `
+          <div class="box-body">
+            <div class="post-header">
+              <div class="post-author">
+                <div class="post-mini-avatar">${escapeHTML(acc.avatar)}</div>
+                <div>
+                  <a href="#" class="post-author-name">${escapeHTML(acc.name)}</a>
+                  ${officialBadgeHTML}
+                  <div class="post-meta">${escapeHTML(acc.handle)} • ${escapeHTML(post.metaText)} • em <strong>${categoryNames[post.category] || post.category}</strong></div>
+                </div>
+              </div>
+              <span class="era-badge ${is2030Badge}">${escapeHTML(post.era)}</span>
+            </div>
+            ${post.text ? `<p class="post-text">${escapeHTML(post.text)}</p>` : ""}
+            ${mediaHTML}
+            <div class="post-actions">
+              <a href="#" class="like-btn ${likedClass}" data-id="${escapeHTML(post.id)}">👍 Curtir (${post.likes})</a>
+              <a href="#">💬 Comentar (${post.commentsCount})</a>
+              <a href="#">⭐ Salvar no Baú</a>
+            </div>
+          </div>
+        `;
+
+        feedContainer.appendChild(article);
+      });
+
+      updateCounts();
+      applyFilter(currentFilter, false);
+    }
+
+    function updateCounts() {
+      const counts = { all: posts.length, games: 0, flash: 0, vhs: 0, animes: 0, barbie: 0 };
+
+      posts.forEach(post => {
+        if (counts[post.category] !== undefined) {
+          counts[post.category]++;
+        }
+      });
+
+      Object.keys(counts).forEach(key => {
+        const el = document.getElementById(`count-${key}`);
+        if (el) el.textContent = counts[key];
+      });
+    }
+
+    function applyFilter(category, shouldSave = true) {
+      currentFilter = category;
+      const query = searchInput.value.trim().toLowerCase();
+
+      topTabs.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === category);
+      });
+      sideLinks.forEach(link => {
+        link.classList.toggle("active-tab", link.dataset.filter === category);
+      });
+
+      if (category !== "all") {
+        categorySelect.value = category;
+      }
+
+      flashArcadeBox.style.display = (category === "all" || category === "flash") ? "block" : "none";
+
+      const postCards = document.querySelectorAll(".post-card");
+      let visibleCount = 0;
+
+      postCards.forEach(card => {
+        const matchesCategory = (category === "all" || card.dataset.category === category);
+        const matchesSearch = (query === "" || card.textContent.toLowerCase().includes(query));
+
+        if (matchesCategory && matchesSearch) {
+          card.style.display = "block";
+          visibleCount++;
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      emptyFeedMsg.style.display = visibleCount === 0 ? "block" : "none";
+
+      if (shouldSave) {
+        saveToLocalStorage();
+      }
+    }
+
+    function clearSwfStage() {
+      if (activeSwfObjectUrl) {
+        URL.revokeObjectURL(activeSwfObjectUrl);
+        activeSwfObjectUrl = null;
+      }
+      swfFileInput.value = "";
+      flashPlayerSlot.innerHTML = "";
+      flashPlayerSlot.style.display = "none";
+      flashPlaceholder.style.display = "block";
+      swfStatusText.textContent = "Nenhum arquivo .swf carregado";
+    }
+
+    loadSwfBtn.addEventListener("click", () => swfFileInput.click());
+    unloadSwfBtn.addEventListener("click", clearSwfStage);
+
+    swfFileInput.addEventListener("change", () => {
+      const file = swfFileInput.files[0];
+      if (!file) return;
+
+      if (activeSwfObjectUrl) {
+        URL.revokeObjectURL(activeSwfObjectUrl);
+      }
+
+      activeSwfObjectUrl = URL.createObjectURL(file);
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      swfStatusText.textContent = `${file.name} (${sizeKb} KB)`;
+
+      flashPlaceholder.style.display = "none";
+      flashPlayerSlot.style.display = "flex";
+      flashPlayerSlot.innerHTML = `
+        <div style="width: 100%; text-align: center; color: #EFECE6;">
+          <embed src="${escapeHTML(activeSwfObjectUrl)}" type="application/x-shockwave-flash" width="520" height="260" style="max-width: 100%; background: #000; border: 1px solid #6E6555;">
+          <p style="font-size: 11px; color: #D6CEBF; margin-top: 8px;">
+            Arquivo preparado: <strong>${escapeHTML(file.name)}</strong>. Para reprodução nativa em navegadores atuais sem plugin NPAPI, conecte o script do Ruffle no projeto.
+          </p>
+        </div>
+      `;
+    });
+
+    quickProfileBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentAccountId = btn.dataset.account;
+        renderActiveAccount();
+        saveToLocalStorage();
+      });
+    });
+
+    topTabs.forEach(btn => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.filter));
+    });
+
+    sideLinks.forEach(link => {
+      link.addEventListener("click", e => {
+        e.preventDefault();
+        applyFilter(link.dataset.filter);
+      });
+    });
+
+    document.querySelectorAll(".comm-item").forEach(item => {
+      item.addEventListener("click", e => {
+        e.preventDefault();
+        applyFilter(item.dataset.jump);
+      });
+    });
+
+    searchInput.addEventListener("input", () => applyFilter(currentFilter, false));
+
+    attachBtn.addEventListener("click", () => photoInput.click());
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        attachedImageData = e.target.result;
+        attachBtn.textContent = `📷 ${file.name.slice(0, 16)}...`;
+        attachBtn.classList.add("has-file");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    publishBtn.addEventListener("click", () => {
+      const text = postContent.value.trim();
+      if (!text && !attachedImageData) {
+        postContent.focus();
+        return;
+      }
+
+      const acc = accounts[currentAccountId];
+      const category = categorySelect.value;
+      const era = eraSelect.value;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      const newPost = {
+        id: `post_${Date.now()}`,
+        accountId: currentAccountId,
+        category,
+        era,
+        metaText: `Hoje às ${timeStr}`,
+        text,
+        placeholder: null,
+        imageData: attachedImageData || null,
+        likes: 0,
+        liked: false,
+        commentsCount: 0
+      };
+
+      posts.unshift(newPost);
+      acc.memories += 1;
+
+      postContent.value = "";
+      photoInput.value = "";
+      attachedImageData = null;
+      attachBtn.textContent = "📷 Anexar Foto";
+      attachBtn.classList.remove("has-file");
+
+      renderActiveAccount();
+      renderPosts();
+      saveToLocalStorage();
+    });
+
+    feedContainer.addEventListener("click", e => {
+      const likeBtn = e.target.closest(".like-btn");
+      if (!likeBtn) return;
+
+      e.preventDefault();
+      const postId = likeBtn.dataset.id;
+      const targetPost = posts.find(p => p.id === postId);
+      if (!targetPost) return;
+
+      targetPost.liked = !targetPost.liked;
+      targetPost.likes += targetPost.liked ? 1 : -1;
+
+      renderPosts();
+      saveToLocalStorage();
+    });
+
+    resetStorageBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      accounts = structuredClone(defaultAccounts);
+      posts = structuredClone(defaultPosts);
+      currentAccountId = "membro_demo";
+      currentFilter = "all";
+      clearSwfStage();
+      renderActiveAccount();
+      renderPosts();
+    });
+
+    update2030Countdown();
+    setInterval(update2030Countdown, 60000);
+    loadFromLocalStorage();
+    renderActiveAccount();
+    renderPosts();
+  </script>
+
+</body>
+</html>
